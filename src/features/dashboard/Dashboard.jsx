@@ -7,7 +7,6 @@ import {ReferenceLabel} from '../../components/References';
 import './dashboard.css';
 import FullOverviewSections from './FullOverviewSections';
 import {DEMO_MODE} from '../../lib/demo';
-import AdminDemoDashboard from './AdminDemoDashboard';
 
 function Calendar(){
   const today=new Date();
@@ -60,6 +59,5 @@ function LiveDashboard({api,catalog,user,navigate,revision}){
 }
 
 export default function Dashboard(props){
-  const [sample,setSample]=useState(false);
-  return sample?<AdminDemoDashboard {...props} onUseSaved={()=>setSample(false)}/>:<><div className="dashboard-sample-switch"><button className="outline" onClick={()=>setSample(true)}>View sample dashboard</button></div><LiveDashboard {...props}/></>;
+  return <LiveDashboard {...props}/>;
 }

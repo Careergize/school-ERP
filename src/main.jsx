@@ -7,7 +7,7 @@ import './features/accounts/login.css';
 import {createApiClient,endpoints} from './lib/api';
 import {DEMO_MODE,DEMO_SESSION_KEY,resetDemo} from './lib/demo';
 const tokenStorageKey=DEMO_MODE?DEMO_SESSION_KEY:'erp-token';
-import Operations,{DemoBar} from './features/Operations';
+import Operations from './features/Operations';
 import {groups} from './lib/operations';
 import {navigation as existing} from './lib/modules';
 import {ReferenceProvider} from './components/References';
@@ -78,7 +78,7 @@ function App(){
       <div className="sidebar-bottom"><div className="avatar">{user.name[0]}</div><div><b>{user.name}</b><small>{user.role}</small></div><button aria-label="Sign out" onClick={async()=>{try{await api(endpoints.logout,'POST');signOut('You have signed out.');}catch(error){setError(error);}}}><LogOut size={17}/></button></div>
     </aside>
     <main><header><button className="desktop-sidebar-toggle" aria-label={sidebarHidden?'Show sidebar':'Hide sidebar'} aria-expanded={!sidebarHidden} onClick={()=>setSidebarHidden(value=>!value)}><Menu size={20}/></button><button className="mobile" aria-label="Open navigation" aria-expanded={nav} aria-controls="school-navigation" onClick={()=>setNav(true)}><Menu/></button><div className="crumb"><button onClick={()=>navigate('dashboard')}>Workspace</button><ChevronRight size={14}/><b>{title}</b></div><div className="header-right"><span className="live-dot"/><span>School operations</span><span className="divider"/><button onClick={()=>navigate('notices')} aria-label="Open notices"><Bell size={19}/></button><button className="avatar" aria-label="Account settings" onClick={()=>navigate('settings')}>{user.name[0]}</button></div></header>
-      <div className="content">{DEMO_MODE&&<DemoBar navigate={navigate}/>}<ErrorNotice error={error} onClose={()=>setError(null)}/>
+      <div className="content"><ErrorNotice error={error} onClose={()=>setError(null)}/>
         {DEMO_MODE&&(route.page==='operations'||route.page==='dashboard'&&user.role!=='admin')?<Operations api={api} catalog={catalog} navigate={navigate}/>:config&&allowed?<ResourcePage key={route.page} module={route.page} config={config} api={api} user={user} route={route} navigate={navigate} notify={notify} onMutation={onMutation}/>:
           activeDashboard&&canOpenDashboard(user,activeDashboard)?activeDashboard==='admin'?<Dashboard api={api} catalog={catalog} user={user} navigate={navigate} revision={revision}/>:<RoleDashboard key={activeDashboard} api={api} catalog={catalog} user={user} navigate={navigate} revision={revision} role={activeDashboard}/>:
           route.page==='improvement'&&(!DEMO_MODE||catalog.plans.can_read)&&['admin','teacher','student','parent'].includes(user.role)?<Improvement api={api} user={user}/>:route.page==='reports'?<Reports api={api} catalog={catalog} navigate={navigate} revision={revision}/>:
