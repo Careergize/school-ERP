@@ -60,6 +60,6 @@ function LiveDashboard({api,catalog,user,navigate,revision}){
 }
 
 export default function Dashboard(props){
-  const [sample,setSample]=useState(DEMO_MODE);
+  const [sample,setSample]=useState(false);
   return sample?<AdminDemoDashboard {...props} onUseSaved={()=>setSample(false)}/>:<><div className="dashboard-sample-switch"><button className="outline" onClick={()=>setSample(true)}>View sample dashboard</button></div><LiveDashboard {...props}/></>;
 }

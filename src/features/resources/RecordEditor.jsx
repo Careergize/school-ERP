@@ -60,7 +60,7 @@ export function RecordDetails({config,record,onClose,onEdit,canEdit}) {
   const fields=[...config.fields,...Object.entries(computedFields).filter(([key])=>key in record).map(([key,field])=>({...field,key}))];
   return <Modal title={record.name||`${config.singular} #${record.id}`} subtitle={config.label} onClose={onClose} wide>
     <dl className="detail-grid">{fields.map(field=><div key={field.key} className={field.type==='textarea'?'wide':''}><dt>{field.label}</dt><dd><FieldValue field={field} value={record[field.key]}/></dd></div>)}</dl>
-    <div className="record-meta">Record #{record.id} · Version {record.version}{record.updated_at&&` · Updated ${new Date(record.updated_at).toLocaleString('en-IN')}`}</div>
-    <div className="modal-footer"><button className="outline" onClick={onClose}>Close</button>{canEdit&&<button className="primary" onClick={onEdit}>Edit record</button>}</div>
+    <div className="record-meta">{config.endpoint.startsWith('demo/')?'DEMO · '+config.label+' · ':''}Record #{record.id} · Version {record.version}{record.updated_at&&` · Updated ${new Date(record.updated_at).toLocaleString('en-IN')}`}</div>
+    <div className="modal-footer"><button className="outline" onClick={()=>window.print()}>Print / PDF</button><button className="outline" onClick={onClose}>Close</button>{canEdit&&<button className="primary" onClick={onEdit}>Edit record</button>}</div>
   </Modal>;
 }

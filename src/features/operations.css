@@ -1,0 +1,8 @@
+.ops-bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:12px;background:#eff6ff;color:#244576;margin-bottom:18px;border-radius:12px;font-size:13px}
+.ops-bar select,.ops-bar input{width:auto;max-width:100%;padding:8px;border:1px solid #cddbf1;border-radius:7px;background:white;color:#233755}
+.ops-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr));gap:12px;margin:18px 0 28px}
+.ops-grid button{background:white;color:#344863;border:1px solid #dfe7f3;border-radius:12px;text-align:left;padding:16px;font-weight:500}
+.ops-grid strong{display:block;color:#285cc4;font-size:24px;margin-top:8px}
+.ops-grid button:hover{border-color:#285cc4}
+#school-navigation summary{cursor:pointer;padding:12px;color:inherit;font-size:13px;font-weight:600}
+@media print{.ops-bar,aside,header,footer,.modal-footer,.mobile-tabs,.ops-grid{display:none!important}body:has(.detail-grid) *{visibility:hidden}body .detail-grid,body .detail-grid *,.record-meta{visibility:visible!important}.table-scroll{overflow:visible!important;max-height:none!important}}

@@ -1,3 +1,5 @@
+import Roster from './Roster';
+import {DEMO_MODE} from '../../lib/demo';
 import React,{useState,useEffect,useCallback} from 'react';
 import {Plus,Search,Download,RefreshCw,Eye,Pencil,Trash2,ArrowRight,CheckCircle,RotateCcw,Wallet,ChevronLeft,ChevronRight} from 'lucide-react';
 import {resourcePath} from '../../lib/api';
@@ -9,11 +11,13 @@ import {AdmissionSummary,AdmissionCards} from './AdmissionCards';
 import StudentCards from './StudentCards';
 
 export default function ResourcePage({module,config,api,user,route,navigate,notify,onMutation}) {
-  const screen=resourceScreens[module]||{};
+  const screen=resourceScreens[module]||{filters:config.fields.filter(f=>['select','date'].includes(f.type)).map(f=>f.key)};
+  const extra={stock:['quantity','Available'],outbox:['delivery','Delivery'],results:['stage','Stage']}[module];
   const [rows,setRows]=useState([]),[count,setCount]=useState(0),[page,setPage]=useState(1),[size,setSize]=useState(25),[search,setSearch]=useState(''),[query,setQuery]=useState(''),[filters,setFilters]=useState({}),[loading,setLoading]=useState(true),[error,setError]=useState(null),[revision,setRevision]=useState(0),[editor,setEditor]=useState(null),[confirm,setConfirm]=useState(null),[actionBusy,setActionBusy]=useState(false),[pending,setPending]=useState(false);
   const filterKey=JSON.stringify(filters);
   const canWrite=config.can_write??config.roles.includes(user.role);
   const columns=(screen.columns||config.fields.map(field=>field.key)).map(key=>config.fields.find(field=>field.key===key)||{key,...computedFields[key]});
+  if(extra&&DEMO_MODE)columns.push({key:extra[0],label:extra[1],type:"text"});
   useEffect(()=>{const timer=setTimeout(()=>{setQuery(search);setPage(1);},300);return()=>clearTimeout(timer);},[search]);
   const reload=useCallback(()=>setRevision(value=>value+1),[]);
   useEffect(()=>{
@@ -39,7 +43,7 @@ export default function ResourcePage({module,config,api,user,route,navigate,noti
     await api(config.endpoint+(editor.record?editor.record.id+'/':''),editor.record?'PUT':'POST',body);
     notify(`${config.singular} saved`);closeEditor();reload();onMutation();
   }
-  async function exportCSV(){setActionBusy(true);try{const blob=await api.download(module==='fees'?queryPath(config.export_endpoint,{search:query,...filters}):config.export_endpoint);const href=URL.createObjectURL(blob);const link=document.createElement('a');link.href=href;link.download=module+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(href),1000);notify('CSV export downloaded');}catch(error){setError(error);}finally{setActionBusy(false);}}
+  async function exportCSV(){setActionBusy(true);try{const blob=await api.download(DEMO_MODE||module==='fees'?queryPath(config.export_endpoint,{search:query,...filters}):config.export_endpoint);const href=URL.createObjectURL(blob);const link=document.createElement('a');link.href=href;link.download=module+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(href),1000);notify('CSV export downloaded');}catch(error){setError(error);}finally{setActionBusy(false);}}
   async function runAction(){
     setActionBusy(true);setError(null);
     try {
@@ -52,12 +56,13 @@ export default function ResourcePage({module,config,api,user,route,navigate,noti
     }catch(error){setError(error);setConfirm(old=>old?{...old,error}:null);}finally{setActionBusy(false);}
   }
   function changeFilter(key,value){setFilters(old=>({...old,[key]:value}));setPage(1);}
-  const editable=record=>canWrite&&!(module==='admissions'&&record.status==='Accepted')&&!(user.role==='teacher'&&['notices','messages'].includes(module)&&record.author_id!==user.id);
+  const editable=record=>canWrite&&!(config.immutable||record.stage==='Published')&&!(module==='admissions'&&record.status==='Accepted')&&!(user.role==='teacher'&&['notices','messages'].includes(module)&&record.author_id!==user.id);
   return <>
     <div className="page-heading"><div><div className="eyebrow">{config.app.toUpperCase()} / SCHOOL OPERATIONS</div><h1>{config.label}</h1><p>{screen.description||`Manage ${config.label.toLowerCase()}.`}</p></div>
       <div className="actions"><button className="outline" onClick={exportCSV} disabled={actionBusy}><Download size={16}/>Export CSV</button>{canWrite&&<button className="primary" onClick={()=>navigate(module+'/new')}><Plus size={17}/>Add {config.singular.toLowerCase()}</button>}</div>
     </div>
     <ErrorNotice error={confirm?null:error} onClose={()=>setError(null)}/>
+    {DEMO_MODE&&canWrite&&['attendance','results'].includes(module)&&<Roster module={module} after={()=>{reload();onMutation();notify('Register saved')}}/>}
     {['admissions','students'].includes(module)&&<AdmissionSummary module={module} api={api} endpoint={config.endpoint} classId={filters.class_id||''} revision={revision} status={filters.status||''} onSelect={value=>changeFilter('status',value)}/>}
     <div className="panel">
       <div className="list-toolbar"><h3>{config.label} <span className="count">{count}</span></h3><div className="toolbar-actions"><div className="search"><Search size={16}/><input aria-label={`Search ${config.label}`} value={search} placeholder="Search records…" onChange={event=>setSearch(event.target.value)}/></div><button className="icon-button" aria-label="Refresh records" disabled={loading} onClick={reload}><RefreshCw size={16}/></button></div></div>
@@ -73,6 +78,7 @@ export default function ResourcePage({module,config,api,user,route,navigate,noti
           {editable(record)&&<><button title="Edit record" aria-label={`Edit record ${record.id}`} onClick={()=>navigate(module+'/'+record.id+'/edit')}><Pencil size={14}/></button><button title="Delete record" aria-label={`Delete record ${record.id}`} onClick={()=>setConfirm({action:'delete',record})}><Trash2 size={14}/></button></>}
           {module==='admissions'&&canWrite&&!['Accepted','Rejected'].includes(record.status)&&<button className="action-link" onClick={()=>setConfirm({action:'enroll',record})}><CheckCircle size={14}/>Enroll</button>}
           {module==='loans'&&canWrite&&!record.returned&&<button className="action-link" onClick={()=>setConfirm({action:'return',record})}><RotateCcw size={14}/>Return</button>}
+          {module==='structures'&&canWrite&&<button className="action-link" onClick={()=>navigate('fees/new',{name:record.name,due:record.due,amount:record.amount})}>Assign</button>}
           {module==='fees'&&canWrite&&Number(record.balance)>0&&<button className="action-link" onClick={()=>navigate('payments/new',{invoice_id:record.id,amount:record.balance,date:localDate(),method:'Cash'})}><Wallet size={14}/>Receipt</button>}
         </div></td></tr>)}</tbody></table></div>}
       <div className="pagination"><span>{count?`${(page-1)*size+1}–${Math.min(page*size,count)} of ${count}`:'0 records'}</span><div><label>{['admissions','students'].includes(module)?'Cards':'Rows'}<select aria-label={['admissions','students'].includes(module)?'Cards per page':'Rows per page'} value={size} onChange={event=>{setSize(Number(event.target.value));setPage(1);}}>{[10,25,50,100].map(value=><option key={value}>{value}</option>)}</select></label><button aria-label="Previous page" disabled={page===1||loading} onClick={()=>setPage(page-1)}><ChevronLeft size={17}/></button><span>Page {page}</span><button aria-label="Next page" disabled={page*size>=count||loading} onClick={()=>setPage(page+1)}><ChevronRight size={17}/></button></div></div>
