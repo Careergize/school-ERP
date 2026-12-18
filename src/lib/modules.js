@@ -1,14 +1,17 @@
 export const navigation = [
-  ['Workspace', ['dashboard', 'admissions', 'students', 'parents', 'enrollments']],
-  ['Academics', ['improvement', 'courses', 'academic_years', 'classes', 'subjects', 'attendance', 'timetable', 'exams', 'results', 'assignments', 'submissions']],
-  ['Finance & people', ['fees', 'payments', 'staff', 'payroll', 'reviews']],
-  ['Campus services', ['books', 'loans', 'transport', 'transport_allocations', 'hostels', 'hostel_allocations', 'rooms', 'activities']],
+  ['People & admission', ['dashboard', 'admissions', 'students', 'parents', 'enrollments', 'staff']],
+  ['Academic', ['improvement', 'courses', 'academic_years', 'classes', 'subjects', 'timetable', 'exams', 'results', 'assignments', 'submissions']],
+  ['HRM', ['attendance', 'payroll', 'reviews']],
+  ['Finance & accounts', ['fees', 'payments']],
+  ['Campus operations', ['books', 'loans', 'transport', 'transport_allocations', 'hostels', 'hostel_allocations', 'rooms']],
   ['Communication', ['notices', 'messages']],
-  ['Insights & settings', ['assistant', 'reports', 'audit', 'school_settings', 'settings']],
+  ['Reports', ['reports', 'assistant']],
+  ['Administration', ['activities']],
+  ['Settings', ['school_settings', 'settings', 'audit']],
 ];
 
 export const resourceScreens = {
-  admissions: {description: 'Review applications and turn accepted applicants into enrolled students.', columns: ['name','class_id','email','phone','status'], filters: ['status']},
+  admissions: {description: 'Review applications and turn accepted applicants into enrolled students.', columns: ['name','class_id','email','phone','status'], filters: ['class_id','status']},
   students: {description: 'Student profiles, guardians, current classes, and enrollment status.', columns: ['name','roll','class_id','parent_id','phone','status'], filters: ['class_id','status']},
   parents: {description: 'Keep parent and guardian contact information up to date.', columns: ['name','relationship','email','phone']},
   enrollments: {description: 'Follow each student’s academic history and class transfers.', columns: ['student_id','class_id','from_date','to_date','status'], filters: ['class_id','status']},

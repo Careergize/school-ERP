@@ -24,6 +24,22 @@ test('demo signs in and supports catalogue, references, search, edits, reports a
     const created=await api(catalog.students.endpoint,'POST',{name:'Client Demo Student',roll:'DEMO-NEW',status:'Active',class_id:1});
     await api(catalog.students.endpoint+created.id+'/','PUT',{...created,name:'Updated Demo Student'});
     assert.equal((await api(catalog.students.endpoint+created.id+'/')).name,'Updated Demo Student');
+    // Class totals must include records beyond the current page and respect status filters.
+    for(let i=0;i<12;i++)await api(catalog.admissions.endpoint,'POST',{name:'Admissions count check '+i,class_id:1,status:['Applied','Under review','Accepted','Rejected'][i%4]});
+    const applications=await api(catalog.admissions.endpoint+'?page_size=100');
+    for(const classId of [1,2]){
+      const expected=applications.results.filter(record=>record.class_id===classId);
+      const classPage=await api(catalog.admissions.endpoint+'?class_id='+classId+'&page_size=1');
+      assert.equal(classPage.count,expected.length);
+      assert.equal(classPage.results.length,Math.min(1,expected.length));
+      let sum=0;
+      for(const status of ['Applied','Under review','Accepted','Rejected']){
+        const result=await api(catalog.admissions.endpoint+'?'+new URLSearchParams({class_id:classId,status,page_size:1}));
+        assert.equal(result.count,expected.filter(record=>record.status===status).length);
+        sum+=result.count;
+      }
+      assert.equal(sum,classPage.count);
+    }
     const totals=await api('v1/reporting/summary/');assert.equal(totals.counts.students,25);assert.equal(totals.finance.invoiced,totals.finance.collected+totals.finance.outstanding);
     const csv=await (await api.download(catalog.students.export_endpoint)).text();assert.ok(csv.includes('Updated Demo Student'));
     await api(catalog.students.endpoint+created.id+'/','DELETE');assert.equal((await api('v1/reporting/summary/')).counts.students,24);

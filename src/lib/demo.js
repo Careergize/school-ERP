@@ -22,6 +22,7 @@ function seed(){
   data.academic_years.forEach((r,i)=>Object.assign(r,{name:`${2026+i}–${2027+i}`,start_date:`${2026+i}-06-01`,end_date:`${2027+i}-03-31`}));
   data.classes.forEach((r,i)=>Object.assign(r,{name:`Class ${i+7} · A`,year:'2026–2027',capacity:40}));
   data.staff.forEach((r,i)=>Object.assign(r,{name:['Priya Menon','Rahul Shah','Neha Joseph','Vikram Rao'][i],designation:'Teacher',department:['Mathematics','Science','English','Social Studies'][i],salary:'35000.00'}));
+  data.reviews.forEach((r,i)=>Object.assign(r,{staff_id:i+1,rating:[5,4,4,3][i],description:'Sample faculty performance review.'}));
   data.students.forEach((r,i)=>Object.assign(r,{name:names[i%names.length]+(i>=12?' Kumar':''),roll:`SH${String(i+1).padStart(3,'0')}`,status:'Active',phone:'0000000000',email:`student${i+1}@example.com`}));
   data.parents.forEach((r,i)=>Object.assign(r,{name:['Suresh Sharma','Lakshmi Menon','Ravi Patel','Anita Rao'][i],relationship:'Parent',phone:'0000000000'}));
   data.subjects.forEach((r,i)=>Object.assign(r,{name:['Mathematics','Science','English','Social Studies'][i],code:['MAT','SCI','ENG','SOC'][i]}));
